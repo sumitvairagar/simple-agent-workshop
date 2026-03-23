@@ -1,37 +1,27 @@
 import "dotenv/config";
 import OpenAI from "openai";
 
-// GPT has NO memory between calls — every request starts fresh.
-// So we keep a messages array and send the full conversation every time.
+// Instead of waiting for the full response, tokens appear as GPT writes them.
+// This makes everything feel alive and instant.
 
 const openai = new OpenAI();
 
-const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
-
-async function chat(userMessage: string) {
-  // 1. Push the user message into history
-  messages.push({ role: "user", content: userMessage });
-
-  // 2. Call the API with the FULL history
-  const response = await openai.chat.completions.create({
+async function main() {
+  const stream = await openai.chat.completions.create({
     model: "gpt-4o",
-    messages,
+    stream: true, // ← the only change from before
+    messages: [
+      { role: "user", content: "Give me a 5-item grocery list with emojis." },
+    ],
   });
 
-  const reply = response.choices[0].message.content!;
+  // Each chunk carries a small piece of new text
+  for await (const chunk of stream) {
+    const text = chunk.choices[0]?.delta?.content ?? "";
+    process.stdout.write(text); // print each word as it arrives
+  }
 
-  // 3. Push GPT's reply into history too — never skip this!
-  messages.push({ role: "assistant", content: reply });
-
-  return reply;
-}
-
-async function main() {
-  console.log("Turn 1:");
-  console.log(await chat("My name is Alex. I need to buy groceries today."));
-
-  console.log("\nTurn 2 (GPT should remember my name):");
-  console.log(await chat("What's my name and what did I need to do?"));
+  console.log("\n\n--- Stream complete ---");
 }
 
 main();
