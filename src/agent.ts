@@ -2,15 +2,6 @@ import OpenAI from "openai";
 import { TOOLS } from "./tools.js";
 import { runTools } from "./toolRunner.js";
 
-// THIS IS THE AGENT.
-//
-// The whole idea in plain English:
-//   Keep asking GPT what to do next.
-//   If it wants a tool → run it, give GPT the result, ask again.
-//   If it says it's done → stop.
-//
-// That loop is what makes this an "agent" instead of a chatbot.
-
 const openai = new OpenAI();
 
 export async function runAgent(userMessage: string, systemPrompt?: string) {
@@ -21,7 +12,7 @@ export async function runAgent(userMessage: string, systemPrompt?: string) {
 
   console.log(`🤖 Agent starting...\n`);
 
-  // THE LOOP — this is the entire agent
+  // THE LOOP — run tools until GPT is done
   while (true) {
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
@@ -32,18 +23,29 @@ export async function runAgent(userMessage: string, systemPrompt?: string) {
     const choice = response.choices[0];
     messages.push(choice.message);
 
-    // GPT is done → stop the loop
-    if (choice.finish_reason === "stop") {
-      console.log("\n✅ Agent done!\n");
-      console.log(choice.message.content);
-      return;
-    }
+    if (choice.finish_reason === "stop") break;
 
-    // GPT wants tools → run them and loop again
     if (choice.message.tool_calls) {
       const results = runTools(choice.message.tool_calls);
       messages.push(...results);
-      // loop continues...
     }
   }
+
+  // After the loop, stream the final answer word by word
+  console.log("\n📋 Summary:\n");
+
+  const stream = await openai.chat.completions.create({
+    model: "gpt-4o",
+    stream: true,
+    messages: [
+      ...messages,
+      { role: "user", content: "Give a brief summary of what you just did." },
+    ],
+  });
+
+  for await (const chunk of stream) {
+    process.stdout.write(chunk.choices[0]?.delta?.content ?? "");
+  }
+
+  console.log("\n");
 }
