@@ -1,25 +1,37 @@
 import "dotenv/config";
 import OpenAI from "openai";
 
-// Our first message to GPT and back!
-// This is the foundation everything else builds on.
+// GPT has NO memory between calls — every request starts fresh.
+// So we keep a messages array and send the full conversation every time.
 
-const openai = new OpenAI(); // reads OPENAI_API_KEY from .env
+const openai = new OpenAI();
 
-async function main() {
+const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [];
+
+async function chat(userMessage: string) {
+  // 1. Push the user message into history
+  messages.push({ role: "user", content: userMessage });
+
+  // 2. Call the API with the FULL history
   const response = await openai.chat.completions.create({
     model: "gpt-4o",
-    messages: [
-      { role: "user", content: "What are 3 things I should do today?" },
-    ],
+    messages,
   });
 
-  // GPT's reply lives in choices[0].message.content
-  console.log("GPT says:\n", response.choices[0].message.content);
+  const reply = response.choices[0].message.content!;
 
-  // finish_reason tells us WHY GPT stopped
-  // "stop" = it finished naturally
-  console.log("\nFinish reason:", response.choices[0].finish_reason);
+  // 3. Push GPT's reply into history too — never skip this!
+  messages.push({ role: "assistant", content: reply });
+
+  return reply;
+}
+
+async function main() {
+  console.log("Turn 1:");
+  console.log(await chat("My name is Alex. I need to buy groceries today."));
+
+  console.log("\nTurn 2 (GPT should remember my name):");
+  console.log(await chat("What's my name and what did I need to do?"));
 }
 
 main();
