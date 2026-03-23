@@ -41,4 +41,12 @@ export const TOOLS: OpenAI.Chat.ChatCompletionTool[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "prioritize",
+      description: "Reorder the todo list by priority using AI. Use when the user asks to prioritize or sort tasks.",
+      parameters: { type: "object", properties: {} },
+    },
+  },
 ];

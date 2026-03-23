@@ -3,7 +3,6 @@ import OpenAI from "openai";
 // Our simple in-memory todo list
 const todos: { task: string; done: boolean }[] = [];
 
-// The actual functions that do the work
 function addTodo(task: string): string {
   todos.push({ task, done: false });
   return `Added: "${task}"`;
@@ -23,11 +22,31 @@ function markDone(task: string): string {
   return `Done: "${todo.task}" ✅`;
 }
 
+// A tool that calls GPT under the hood — agent inside an agent! 🪆
+async function prioritize(): Promise<string> {
+  console.log("  🪆 Calling GPT-mini to prioritize...");
+  const openai = new OpenAI();
+
+  const response = await openai.chat.completions.create({
+    model: "gpt-4o-mini", // cheaper model for sub-tasks
+    messages: [
+      {
+        role: "user",
+        content: `Reorder these tasks by priority (most urgent first) and explain why:\n${listTodos()}`,
+      },
+    ],
+  });
+
+  return response.choices[0].message.content ?? "Could not prioritize.";
+}
+
 // When GPT asks for tools, we run them and send results back
 export async function runTools(
   toolCalls: OpenAI.Chat.ChatCompletionMessageToolCall[],
 ) {
-  return toolCalls.map((call) => {
+  const results = [];
+
+  for (const call of toolCalls) {
     const args = JSON.parse(call.function.arguments);
     let result: string;
 
@@ -35,12 +54,13 @@ export async function runTools(
       case "add_todo":    result = addTodo(args.task); break;
       case "list_todos":  result = listTodos(); break;
       case "mark_done":   result = markDone(args.task); break;
+      case "prioritize":  result = await prioritize(); break;
       default:            result = `Unknown tool: ${call.function.name}`;
     }
 
     console.log(`  🔧 ${call.function.name} → ${result}`);
+    results.push({ role: "tool" as const, tool_call_id: call.id, content: result });
+  }
 
-    // tool_call_id links this result back to GPT's request
-    return { role: "tool" as const, tool_call_id: call.id, content: result };
-  });
+  return results;
 }
