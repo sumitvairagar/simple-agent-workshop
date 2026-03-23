@@ -1,27 +1,31 @@
 import "dotenv/config";
 import OpenAI from "openai";
+import { TOOLS } from "./tools.js";
 
-// Instead of waiting for the full response, tokens appear as GPT writes them.
-// This makes everything feel alive and instant.
+// Now GPT can SEE our tools. Let's ask it something that needs a tool.
+// Watch the finish_reason — it changes to "tool_calls" when GPT wants a tool.
 
 const openai = new OpenAI();
 
 async function main() {
-  const stream = await openai.chat.completions.create({
+  const response = await openai.chat.completions.create({
     model: "gpt-4o",
-    stream: true, // ← the only change from before
+    tools: TOOLS, // ← GPT can see these tools
     messages: [
-      { role: "user", content: "Give me a 5-item grocery list with emojis." },
+      { role: "user", content: "Add 'buy milk' to my todo list" },
     ],
   });
 
-  // Each chunk carries a small piece of new text
-  for await (const chunk of stream) {
-    const text = chunk.choices[0]?.delta?.content ?? "";
-    process.stdout.write(text); // print each word as it arrives
-  }
+  const choice = response.choices[0];
+  console.log("Finish reason:", choice.finish_reason);
 
-  console.log("\n\n--- Stream complete ---");
+  // When GPT wants a tool, it tells us which one and with what input
+  if (choice.message.tool_calls) {
+    for (const call of choice.message.tool_calls) {
+      console.log(`\nGPT wants to call: ${call.function.name}`);
+      console.log("With input:", call.function.arguments);
+    }
+  }
 }
 
 main();
