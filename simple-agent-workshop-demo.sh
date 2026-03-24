@@ -7,17 +7,17 @@ REPO_DIR="simple-agent-workshop"
 STATE_FILE=".simple_workshop_state"
 
 COMMITS=(
-  "327a25f:chore: set up the project skeleton"
-  "3a4ab20:chore: add dependencies and TypeScript config"
-  "4deed8c:feat: say hello to GPT 👋"
-  "8722c5e:feat: give GPT a memory with conversation history"
-  "ac86a29:feat: stream GPT's reply word by word ✨"
-  "fe19ccb:feat: give GPT tools to work with 🔧"
-  "30e81cb:feat: actually run the tools GPT asks for 🏃"
-  "b77faf2:feat: the agent loop — this is where the magic happens 🤖"
-  "45f969a:feat: add a system prompt to guide the agent's behaviour"
-  "d56f7f2:feat: stream the final answer to the user in real time"
-  "6190fcb:feat: add a prioritize tool that calls GPT under the hood 🪆"
+  "da1ba78:chore: set up the project skeleton"
+  "96662aa:chore: add dependencies and TypeScript config"
+  "00cf5ce:feat: say hello to GPT 👋"
+  "5fac7c7:feat: give GPT a memory with conversation history"
+  "d97e158:feat: stream GPT's reply word by word ✨"
+  "45dea9e:feat: give GPT tools to work with 🔧"
+  "f0c6f5e:feat: actually run the tools GPT asks for 🏃"
+  "c5384e4:feat: the agent loop — this is where the magic happens 🤖"
+  "379eb57:feat: add a system prompt to guide the agent's behaviour"
+  "19f8b93:feat: stream the final answer to the user in real time"
+  "797d324:feat: add a prioritize tool that calls GPT under the hood 🪆"
 )
 
 if [ ! -d "$REPO_DIR" ]; then
