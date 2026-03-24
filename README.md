@@ -6,6 +6,34 @@ We'll build a **Todo Assistant** that can add tasks, list them, mark them done,
 and even prioritize them using AI. Along the way you'll learn the core pattern
 behind every AI agent: **it's just a loop**.
 
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     🤖 Todo Agent                           │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│  💭 Memory (Conversation History)                          │
+│  ┌───────────────────────────────────────────────────┐    │
+│  │ User: "Add buy milk"                              │    │
+│  │ Agent: "Added task: buy milk"                     │    │
+│  │ User: "What's on my list?"                        │    │
+│  └───────────────────────────────────────────────────┘    │
+│                                                             │
+│  🔧 Tools                                                   │
+│  ┌─────────────┬─────────────┬─────────────┬──────────┐   │
+│  │  addTodo    │  listTodos  │  markDone   │ prioritize│  │
+│  └─────────────┴─────────────┴─────────────┴──────────┘   │
+│                                                             │
+│  🔄 The Agent Loop                                          │
+│  ┌──────────────────────────────────────────────────┐     │
+│  │ 1. User sends message                            │     │
+│  │ 2. GPT decides which tool to use                 │     │
+│  │ 3. Execute the tool                              │     │
+│  │ 4. Send result back to GPT                       │     │
+│  │ 5. GPT responds to user                          │     │
+│  └──────────────────────────────────────────────────┘     │
+└─────────────────────────────────────────────────────────────┘
+```
+
 ## What you'll learn
 
 1. How to call GPT from code
