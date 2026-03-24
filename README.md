@@ -28,23 +28,10 @@ npm start
 
 ## Workshop Demo Mode
 
-Navigate through the workshop step-by-step using the demo script:
+Navigate through the workshop step-by-step:
 
 ```bash
-# Download the demo script to the parent directory
-cd ..
-curl -O https://raw.githubusercontent.com/YOUR_USERNAME/simple-agent-workshop/main/simple-agent-workshop-demo.sh
-chmod +x simple-agent-workshop-demo.sh
-
-# Run the demo
 ./simple-agent-workshop-demo.sh
 ```
 
-Commands:
-- `n` or `next` - Go to next step
-- `p` or `prev` - Go to previous step  
-- `l` or `list` - List all steps
-- `g <num>` or `goto <num>` - Jump to specific step
-- `r` or `reset` - Go back to step 1
-- `e` or `end` - Jump to final step
-- `q` or `quit` - Exit demo and return to main branch
+Commands: `n` (next) | `p` (prev) | `l` (list) | `g <num>` (goto) | `q` (quit)
